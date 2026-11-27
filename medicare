@@ -498,3 +498,63 @@ def missing_fields(request: Dict) -> List[str]:
         missing.append("day")
     return missing
 
+
+
+========================================== tools.py =================================
+"""The clinic tools and the tool runner."""
+import copy
+from typing import Dict, List
+
+
+class ClinicDesk:
+    def __init__(self, slots=None, patients=None):
+        from config import SLOTS, PATIENTS, FIRST_APPT_ID
+        self.slots = copy.deepcopy(slots if slots is not None else SLOTS)
+        self.patients = copy.deepcopy(patients if patients is not None else PATIENTS)
+        self.appointments = []
+        self.appt_id = FIRST_APPT_ID
+
+    def check_insurance(self, patient_id: str) -> Dict:
+        if patient_id not in self.patients:
+            raise ValueError(f"Unknown patient: {patient_id}")
+        patient = self.patients[patient_id]
+        return {
+            "patient_id": patient_id,
+            "owner": patient["owner"],
+            "plan": patient["plan"],
+            "insured": patient["insured"]
+        }
+
+    def book_appointment(self, patient_id: str, day: str, priority: str = "normal") -> Dict:
+        if patient_id not in self.patients:
+            raise ValueError(f"Unknown patient: {patient_id}")
+        if day not in self.slots or self.slots[day] <= 0:
+            return {"status": "unavailable", "day": day}
+
+        self.slots[day] -= 1
+        appt = {
+            "status": "booked",
+            "appt_id": f"APT-{self.appt_id}",
+            "patient_id": patient_id,
+            "owner": self.patients[patient_id]["owner"],
+            "day": day,
+            "priority": priority
+        }
+        self.appointments.append(appt)
+        self.appt_id += 1
+        return appt
+
+def make_tools(desk: ClinicDesk) -> Dict:
+    return {
+        "check_insurance": desk.check_insurance,
+        "book_appointment": desk.book_appointment
+    }
+
+def run_tool(tools: Dict, name: str, args: Dict) -> Dict:
+    if name not in tools:
+        return {"ok": False, "error": f"unknown tool: {name}"}
+    try:
+        result = tools[name](**args)
+        return {"ok": True, "result": result}
+    except (ValueError, TypeError) as e:
+        return {"ok": False, "error": str(e)}
