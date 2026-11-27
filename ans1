@@ -1,0 +1,94 @@
+1. REST Adapter:
+
+REST Adapter allows OIC to communicate with systems that expose REST APIs. We can use it to receive REST requests into an integration or invoke another system's REST API
+
+
+2. SOAP Adapter
+
+SOAP is also a method for applications to communicate, but SOAP services are more formally structured and commonly use XML messages.
+
+"SOAP Adapter is used when OIC needs to communicate with a SOAP-based web service. Similar to REST, it enables system-to-system communication, but SOAP services generally use structured XML messages and a defined service contract.”
+
+#doubt: If the same application exposes both REST and SOAP services, what factors would make us choose one over the other in OIC?
+
+
+3. FTP Adapter
+
+Suppose another company generates: employees.csv and They place this file on an SFTP server.
+
+“FTP Adapter is mainly for file-based integrations where files need to be exchanged through an FTP or SFTP server. For example, if another system places a CSV employee file on SFTP, OIC can access that file and process the records.”
+
+4. File Adapter:
+
+My basic understanding is that FTP Adapter is mainly for exchanging files through an FTP or SFTP server, whereas File Adapter is used for file-system based integrations. So both deal with files, but the way OIC accesses those files is different.
+
+
+5. ERP Adapter:
+ 
+ERP Cloud Adapter provides application-specific connectivity between OIC and Oracle Fusion ERP. So when an integration needs to work with ERP-related business information, such as invoices, suppliers or procurement processes, this adapter helps OIC communicate with Fusion ERP.
+
+
+6. HCM Adapter:
+
+“HCM Cloud Adapter connects OIC with Oracle Fusion HCM. We use it when an integration needs to exchange workforce or HR-related information, such as worker and assignment information, with HCM.”
+
+
+===============================================
+
+--> Trigger is how the integration gets started, whereas Invoke is used when OIC needs to call another application or service during the integration
+
+-->MAPPER:
+Suppose System A sends:
+emp_name
+emp_email
+
+But Oracle HCM expects:
+PersonName
+WorkEmail
+
+The information is essentially the same but the structures don't match.
+
+So OIC needs:
+emp_name  ─────→ PersonName
+emp_email ─────→ WorkEmail
+
+so, Mapper is used when the source system's data structure is different from what the target system expects. It allows us to map the source fields to the corresponding target fields and perform necessary transformations.
+
+*** How do we decide whether a transformation should be implemented directly in the Mapper or maintained separately as a Lookup?
+
+
+-->Actions:
+Actions are basically the processing instructions inside your orchestration.
+
+"Actions are basically the processing steps inside an OIC integration. They allow us to perform logic such as assigning values, making decisions, routing the flow or repeating operations when needed."
+
+
+
+=====================
+### 1.
+we can decide the integration style mainly by asking one question: what is going to start the integration? There are three styles: Application, Schedule, and Event. In Application style, some external application directly calls OIC, so it is useful when we need real-time processing. For example, when a customer is created, the application can immediately send that customer data to OIC for further processing. In Schedule style, no application needs to call OIC. We define a time or frequency, like every hour or every night, and OIC automatically runs the integration, so this is useful for batch processing, polling, or periodically processing files. In Event style, OIC waits for an event that it has subscribed to. For example, when an OrderPlaced event is published, OIC receives that event and reacts to it. So the easiest way I remember the difference is: Application means someone calls OIC, Schedule means the clock starts OIC, and Event means something happened and OIC reacts.
+
+
+If SME asks, “Application and Event both start because something happened. What's the difference?”
+
+Say:
+
+“In Application style, the source directly calls OIC and asks it to process something. In Event style, the source publishes an event, and OIC reacts because it has subscribed to that event. So Application is more like a direct request, whereas Event is more loosely coupled.”
+
+#### 2.
+
+ICAL Application:
+
+Oracle Integration lets you create a schedule using basic scheduling, an AI-generated iCal schedule from natural-language text, or by directly entering iCal parameters.
+
+** iCal in OIC is used with scheduled integrations. It helps us define recurring schedules for when an integration should execute. For example, if I want an integration to run every weekday at a particular time, I can define that schedule using iCal instead of having another application trigger the integration.
+
+
+#### 3. 
+
+What I understood is that the OIC delivery lifecycle is about building an integration in a controlled way and then safely moving it across environments. First, in the Frame stage, we understand the requirement, like what will trigger the integration, what the target system is, the expected SLA, and who owns it. Then in Connect, we create and test reusable connections for the systems involved. In Design, we build the actual orchestration, including mapping the data, invoking other systems, routing based on conditions, and handling faults. After that, in Test, we test not only the successful scenario but also negative scenarios, like invalid data or a target system failure. Once everything works properly, we Activate the integration so that the integration can actually process messages, and we configure tracing and business identifiers for monitoring. Finally, we Promote the controlled project snapshot from DEV to TEST and then to PROD. The main point I understood is that we should build the integration once and promote the same controlled build across environments instead of rebuilding it separately in each environment. Environment-specific things like URLs and credentials can change, but the actual integration design should remain consistent.
+
+
+
+
+
